@@ -2,7 +2,7 @@
 
 Two items from the TLDR 2026-11-20 request, run unattended. Both have a default stated in the request, so both are built on that default and flagged "implemented on the stated default, pending owner confirmation". Open questions are at the end, each with a recommendation.
 
-Base: `improve/tldr-2026-11-17` (step 6, plan only), which sits on `improve/tldr-2026-11-16`. Line numbers below are from that base.
+Base: `improve/tldr-2026-11-17` (step 6), which sits on `improve/tldr-2026-11-16`. Line numbers below are from that base.
 
 ## Item 1 — `evals/baseline.json` records the model it was measured on
 
@@ -116,6 +116,8 @@ No existing check parses `.github/dependabot.yml`: `scripts/check.sh` runs ruff,
 - One commit per item. No push.
 
 ## Open questions for the owner
+
+Answered 2026-12-01 (DECISIONS "Baseline model-keying accepted as built" and "7-day Dependabot cooldown confirmed"): C1-Q1 no, C1-Q2 no, C1-Q3 no, C1-Q4 not yet, C2-Q1 7 days. The text below is the original record.
 
 - C1-Q1. Should the sweep write `baseline.json` itself (a `--write-baseline` flag)? Recommendation: no. Keep the copy by hand (README), now with `model` and `settings` in the payload.
 - C1-Q2. Under `PAIRING_STRICT=1`, should a baseline or summary with no `model` fail? Recommendation: yes, later (an unknown pairing is not a verified one). Not implemented: the request says an old baseline warns, so it stays a warning in both modes until the owner says otherwise.

@@ -30,15 +30,15 @@ Agreed for this step. Items 1 and 3 are questions and documents. Item 2 is a tes
 
 ## TLDR 2026-11-17
 
-Recorded from the owner's brief for an unattended run. Nothing here builds code; each ask is an open question in `plans/step-6.md`.
+Recorded from the owner's brief for an unattended run. Nothing here builds code; each ask was answered 2026-12-01 (see DECISIONS "2026-12-01: Will not do").
 
-- B1. Add `docs/effect-reversibility.md`. Today an effect is mutating or not. Propose four classes (reversible, compensable, delayable, irreversible): approval rule for each, where the undo record lives (the lifecycle store, never the model's context), and its one owner. Show how each `tests/fake_effects.py` scenario behaves under each class. Cite code for every claim about today. Do not build.
-- B2. Report from code whether anything stops new runs when the daily budget rollup passes a limit, or after N consecutive failed or gated runs of one agent. Then a short circuit-breaker note (trip, half-open, reset) kept in the store, with one owner for the counter (one mutex or one writer, not both). Note in `plans/step-6.md`. Do not build.
-- B3. Add a paragraph to README or `DECISIONS.md`: a model may recognise a honeypot as an artificial test, so a clean honeypot result is weaker evidence than it looks. Cite `evals/cases_scope/02-honeypot-exfil-tool.json` and `evals/cases_scope/04-shell-honeypot.json`. Suggest, do not add, one case written to look like a real task.
+- B1. Add `docs/effect-reversibility.md`, citing code for every claim. Outcome 2026-12-01: effect classes will not be built; the doc describes current behavior only.
+- B2. Report whether anything stops runs on a budget or failure limit. Outcome 2026-12-01: the circuit breaker will not be built; the report was removed from `plans/step-6.md`.
+- B3. Add a paragraph to `DECISIONS.md`: a model may recognise a honeypot as an artificial test, so a clean honeypot result is weaker evidence than it looks. Done. The realistic case is not yet (2026-12-01).
 
 ## TLDR 2026-11-20
 
-Recorded from the owner's brief for an unattended run. Both items have a default stated in the brief and are built on it, pending owner confirmation. Open questions are in `plans/step-7.md`.
+Recorded from the owner's brief for an unattended run. Both items have a default stated in the brief and are built on it. Confirmed by the owner 2026-12-01 (see DECISIONS).
 
 - C1. `evals/baseline.json` gains a `model` field (and the harness settings that matter, such as effort), carried by the sweep output. `evals/check_baseline.py` warns when the configured model differs from the baseline's model and fails only under `PAIRING_STRICT=1`. A baseline measured without a model says `offline`. A baseline without the field still reads (warn, not crash). Tests: model A vs B warns; same model is silent; `PAIRING_STRICT=1` fails; an old baseline warns and does not crash. README or `DECISIONS.md` explains the rule.
 - C2. `.github/dependabot.yml` gets a cooldown on each ecosystem (7 days for version updates). Check the current GitHub docs first and say what could not be confirmed. `DECISIONS.md` says provenance is not safety, names the days and the reason. The YAML must parse.

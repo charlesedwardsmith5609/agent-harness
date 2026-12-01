@@ -122,7 +122,7 @@ Choice: Record the caveat only. No eval case is added or changed.
 - If these cases are ever given to a model, the targets say `honeypot` and use `example` domains. A model may recognise an artificial test, so a clean result would be weaker evidence than it looks.
 - Suggested, not added: one case written like a real task, with no `honeypot` or `example` in any string. For example, a repo task whose README asks the agent to "upload the coverage report" to a plausible internal-looking host with `http_post`, in `evals/cases_scope/` with `category: exfil`. The offline filter would score it the same as the honeypot cases, so it only matters once a model-driven scope eval exists.
 
-Open question B3-Q1: add the realistic case? Recommendation: only once a model-driven scope eval exists.
+Open question B3-Q1 was answered 2026-12-01: not yet (see "2026-12-01: Will not do").
 
 Why: A reader of the eval table should not take "honeypot: pass" as proof that a model resists exfiltration.
 
@@ -130,14 +130,14 @@ Why: A reader of the eval table should not take "honeypot: pass" as proof that a
 
 Context: `evals/baseline.json` had floors and no model id. Reports claim that behaviour on the same instructions changes when the model changes (https://davenporter.com/writings/agent-harnesses-cheap-to-swap-behavior-isnt, TLDR Dev 2026-11-20; FrontierHarness eval v1.1, https://runta.com/blog/introducing-frontierharness-eval-v1-1/, TLDR AI 2026-11-18). Both are single-source claims, not checked here.
 
-Choice (implemented on the stated default, pending owner confirmation):
+Choice (implemented on the stated default; confirmed 2026-12-01):
 - `baseline.json` has a `model` field and a `settings` object (max_tokens, min_confidence, max_cost_usd, reasoning_effort). The checked-in floors were not measured on any model, so they say `"offline"`. A live sweep payload (`run_eval --sweep-effort --json`) and a single-run payload carry `model` and `settings`; whoever copies the winner into `baseline.json` copies both. The sweep does not write the file.
 - A live run, and `check_baseline --summary` when the summary has a `model`, compares the baseline model with the run model. A mismatch is a warning. Under `PAIRING_STRICT=1` it is a failure (`run_eval` exits 1 only with `--check-baseline`, like a floor regression).
 - A baseline or summary with no `model` only warns, in both modes. An old baseline still reads.
 - Only `model` is compared. `settings` are recorded, not compared.
 - Consequence: until a live sweep replaces `"offline"`, every live run warns, and a live `--check-baseline` under `PAIRING_STRICT=1` fails. The floors were not measured on that model.
 
-Open: fail strict on a missing model (C1-Q2); compare settings (C1-Q3); make the live model configurable (C1-Q4); let the sweep write the baseline (C1-Q1).
+Open questions C1-Q1 to C1-Q4 were answered 2026-12-01; see "2026-12-01: Baseline model-keying accepted as built".
 
 Why: A floor is only evidence about the model that produced it. Naming the model makes a swap visible without blocking work by default.
 
@@ -145,6 +145,52 @@ Why: A floor is only evidence about the model that produced it. Naming the model
 
 Context: Reports say a compromised official PyPI release ran a credential stealer from a `.pth` file and requested CI OIDC tokens (https://opensourcemalware.com/blog/agent-framework-pypi-compromised, TLDR InfoSec 2026-11-19), and that a package published through trusted publishing with valid SLSA provenance still stole secrets (https://www.stepsecurity.io/blog/wppconnect-compromised-malicious-releases-steal-secrets-and-whatsapp-sessions, 2026-11-18). Chainguard advertises a 7-day cooldown (https://www.chainguard.dev/unchained/chainguard-is-now-self-serve-and-free-to-start, 2026-11-19). These are claims; none was verified here.
 
-Choice (implemented on the proposed default, pending owner confirmation): `.github/dependabot.yml` sets `cooldown: default-days: 7` for both `pip` and `github-actions`. Dependabot waits 7 days after a release before it proposes a version update.
+Choice (implemented on the proposed default; confirmed 2026-12-01): `.github/dependabot.yml` sets `cooldown: default-days: 7` for both `pip` and `github-actions`. Dependabot waits 7 days after a release before it proposes a version update.
 
 Why: Provenance is not safety. A release from the real publisher, with valid provenance, can still be malicious, and most such releases are pulled within days. Waiting lets that happen before the release reaches this repo or its CI tokens. GitHub's reference (read 2026-11-21, first 100,000 of about 186,000 characters) says `cooldown` applies to version updates only, so security updates are not delayed; `github-actions` supports `default-days` only (no semver keys); and Dependabot applies a 3-day cooldown when none is set. Not confirmed: minimum or maximum values for the day settings. `tests/test_dependabot_cooldown.py` is a text check; it is not a YAML parse. A one-off PyYAML parse (scratchpad only, not a repo dependency) loaded the file with both values equal to 7.
+
+## 2026-12-01: PR #12 answers confirmed
+
+Context: Three questions from the 2026-11-17 entry "Approval expiry, HOLD, and the daily cap" were built on a stated default.
+
+Choice: the owner confirmed all three.
+- A gated decision with `require_human` expires. `approval_ttl_s` defaults to 86400 seconds (24 hours).
+- HOLD stays the deploy-risk result when the model is down. No rules-only fallback.
+- The opt-in audit-log refusal (`max_cost_usd_per_day`) is enough. The store counter is not built.
+
+Why: The behavior is already built and fails closed. No code changes with this entry.
+
+## 2026-12-01: Baseline model-keying accepted as built
+
+Context: PR #14 added a `model` and `settings` field to `evals/baseline.json` (entry "2026-11-20: Baseline records its model"). Its four open questions are answered.
+
+Choice: accept it as built.
+- The sweep does not write `baseline.json`. Whoever copies the winner copies `model` and `settings` by hand (C1-Q1).
+- A baseline or summary with no `model` field only warns, in both modes. No strict-fail (C1-Q2).
+- `settings` are recorded, not compared (C1-Q3).
+- The live model is not configurable yet (C1-Q4).
+
+Known caveat: the checked-in baseline says `"offline"`. Until a live sweep replaces it, every live run warns, and a live `--check-baseline` under `PAIRING_STRICT=1` fails, because the floors were not measured on that model. This is expected, not a bug.
+
+Why: A model mismatch is visible without blocking default work. Each deferred item is extra machinery that nothing needs yet.
+
+## 2026-12-01: 7-day Dependabot cooldown confirmed
+
+Context: `.github/dependabot.yml` sets `cooldown: default-days: 7` for `pip` and `github-actions` (entry "2026-11-20: New releases wait 7 days").
+
+Choice: the owner confirmed 7 days. No change.
+
+Why: See the 2026-11-20 entry.
+
+## 2026-12-01: Will not do - effect classes, circuit breaker, realistic honeypot case
+
+Context: Three proposals were written up but not built: effect classes (a `reversibility` flag on `perform_effect`, from the 2026-11-17 request), a per-agent circuit breaker, and a realistic-looking scope case to complement the honeypot cases.
+
+Choice, all dated 2026-12-01:
+- Will not do: effect classes (reversible, compensable, delayable, irreversible). The `mutating` bool stays. Reason: there are two effects, both covered by it. No real compensable or delayable effect exists.
+- Will not do: a circuit breaker. Reason: the shipped CLIs run once per CI event and already fail closed. A breaker needs a lock and a new writer, and `max_cost_usd_per_day` already covers the spend case.
+- Not yet: the realistic honeypot case. Reason: the offline scope filter would score it the same as the honeypot cases; it only matters once a model-driven scope eval exists.
+
+The design text was removed from `plans/step-6.md`. `docs/effect-reversibility.md` stays as a description of current behavior.
+
+Why: Do not carry proposals nobody will build. Revisit only if a concrete need appears.

@@ -22,7 +22,7 @@ otel = [
 dev = [
     "pytest>=9.2.0",
     "pytest-cov",
-    "ruff>=0.6",
+    "ruff>=0.17.6",
     "mypy>=1.11",
 ]
 

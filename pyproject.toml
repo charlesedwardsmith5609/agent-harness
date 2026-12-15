@@ -17,7 +17,7 @@ dependencies = [
 [project.optional-dependencies]
 otel = [
     "opentelemetry-sdk>=1.45.2",
-    "opentelemetry-exporter-otlp-proto-grpc>=1.45.2",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.46.1",
 ]
 dev = [
     "pytest>=9.2.0",
